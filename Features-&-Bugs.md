@@ -115,7 +115,7 @@
 
 # Ticketing System Application Bugs
 
-## Level 1 Bugs (Critical/High Priority)
+## Level 1 Bugs 
 
 #### Bug 1 - Updating a doc in KB creates new records
 - **Feature Area**: Knowledge Base Management
@@ -152,7 +152,7 @@
 - **Impact**: Priority queue becomes meaningless, truly urgent tickets get delayed
 - **Root Cause**: Training data bias toward high-priority classifications
 
-## Level 2 Bugs (Medium Priority)
+## Level 2 Bugs 
 
 #### Bug 1 - Category dropdown doesn't refresh after new category creation
 - **Feature Area**: Category Management
@@ -189,7 +189,7 @@
 - **Impact**: Users confused about actual file sizes, may avoid downloading
 - **Root Cause**: Unit conversion error in file size display logic
 
-## Level 3 Bugs (Low Priority/Enhancement)
+## Level 3 Bugs 
 
 #### Bug 1 - Ticket export CSV includes HTML tags in description field
 - **Feature Area**: Reporting & Export

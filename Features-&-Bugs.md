@@ -288,15 +288,15 @@
 * **Impact:** Users forced to refresh page, disrupted workflow
 * **Root Cause:** Category cache not invalidated after creation
 
-#### Bug 2 - Bulk ticket operations timeout on large selections
-* **Branch:** `bug-l2-bulk-operations-timeout`
-* **Feature Area:** Bulk Operations
-* **Affected Roles:** Agents, Administrators
-* **Technology Stack:** FastAPI, MongoDB, Next.js
-* **Issue:** Selecting 100+ tickets for bulk status change causes request timeout
-* **Description:** Mass operations fail without clear error message or progress indication
-* **Impact:** Agents cannot efficiently manage large ticket volumes
-* **Root Cause:** Synchronous processing without pagination or background jobs
+### Bug 2 - SLA deadline calculations ignore weekends and holidays
+- **Branch:** bug-l2-sla-weekend-calculation
+- **Feature Area:** SLA Management
+- **Affected Roles:** Agents, Administrators
+- **Technology Stack:** FastAPI, MongoDB, Celery
+- **Issue:** SLA deadlines calculate business days incorrectly by including weekends and holidays
+- **Description:** When SLA automation calculates response deadlines, it counts Saturday/Sunday and company holidays as business days, making deadlines unrealistic
+- **Impact:** Agents receive false SLA breach warnings, SLA metrics are inaccurate, unrealistic expectations set
+- **Root Cause:** Business day calculation logic doesn't account for weekend/holiday exclusions
 
 #### Bug 3 - Email notifications sent to inactive user accounts
 * **Branch:** `bug-l2-inactive-user-notifications`

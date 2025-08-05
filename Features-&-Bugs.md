@@ -4,55 +4,102 @@
 
 ### Level 1 Features (Foundation Features)
 
-#### Feature 1 - Comment Editing
-* **Branch:** `enhancement-l1-comment-editing`
-* **Feature Area:** Comment Management
-* **Affected Roles:** Users, Agents
-* **Technology Stack:** FastAPI, MongoDB, Next.js
-* **Issue:** Users need ability to edit their own comments within time limits
-* **Description:** Allow users to edit comments they've posted within 24 hours with edit history tracking
-* **Impact:** Improved user experience, reduced need for follow-up comments to fix mistakes
-* **Learning Goals:** MongoDB document updates, time-based validation, frontend form handling
+### Feature 1 - Comment Editing
+- **Branch:** `enhancement-l1-comment-editing`
+- **Feature Area:** Comment Management
+- **Affected Roles:** Users, Agents
+- **Technology Stack:** FastAPI, MongoDB, Next.js
+- **Issue:** Users need ability to edit their own comments within time limits
+- **Description:** Allow users to edit comments they've posted within 24 hours with edit history tracking
+- **Impact:** Improved user experience, reduced need for follow-up comments to fix mistakes
+- **Learning Goals:** MongoDB document updates, time-based validation, frontend form handling
+- **Files to Modify:**
+  - `frontend/app/tickets/[id]/page.tsx` - Add edit functionality, edit buttons, inline editing interface, edit state management
+  - `frontend/src/app/shared/types/ticket.ts` - Add Comment interface fields: `edited`, `edit_count`, `edit_history`; Add `CommentEditHistory` and `UpdateComment` interfaces
+  - `frontend/src/lib/utils/date.ts` - Add `canEditComment()` and `getEditTimeRemaining()` functions for 24-hour validation
+  - `frontend/src/lib/api/tickets.ts` - Add `updateComment()` API method
+- **Frontend Tasks:**
+  - Add edit button to comment components
+  - Create edit form modal/inline editing
+  - Add edit history display
+  - Implement 24-hour time limit validation
+  - Show edited indicator on comments
 
-#### Feature 2 - Ticket Reopening
-* **Branch:** `enhancement-l1-ticket-reopening`
-* **Feature Area:** Ticket Lifecycle Management
-* **Affected Roles:** Users
-* **Technology Stack:** FastAPI, MongoDB, Next.js
-* **Issue:** Users need ability to reopen resolved tickets for follow-up issues
-* **Description:** Enable ticket reopening within 10 working days with business date calculations
-* **Impact:** Better handling of recurring issues, improved customer satisfaction
-* **Learning Goals:** Business date calculations, state management, complex business logic
+### Feature 2 - Ticket Reopening
+- **Branch:** `enhancement-l1-ticket-reopening`
+- **Feature Area:** Ticket Lifecycle Management
+- **Affected Roles:** Users
+- **Technology Stack:** FastAPI, MongoDB, Next.js
+- **Issue:** Users need ability to reopen resolved tickets for follow-up issues
+- **Description:** Enable ticket reopening within 10 working days with business date calculations
+- **Impact:** Better handling of recurring issues, improved customer satisfaction
+- **Learning Goals:** Business date calculations, state management, complex business logic
+- **Files to Modify:**
+  - `frontend/app/tickets/[id]/page.tsx` - Add reopen ticket section, reopen confirmation modal, reopen state management and handlers
+  - `frontend/src/lib/utils/date.ts` - Add `canReopenTicket()`, `getReopenTimeRemaining()`, and `formatBusinessDaysFromNow()` functions for 10 business day calculations
+  - `frontend/src/lib/api/tickets.ts` - Add `reopenTicket()` API method
+- **Frontend Tasks:**
+  - Add "Reopen Ticket" button to closed tickets
+  - Implement business day calculation display
+  - Create reopening confirmation modal
+  - Update ticket status displays
+  - Add reopening history to ticket timeline
 
-#### Feature 3 - Knowledge Base Title Search
-* **Branch:** `enhancement-l1-kb-title-search`
-* **Feature Area:** Knowledge Base
-* **Affected Roles:** Users, Agents
-* **Technology Stack:** FastAPI, MongoDB, Next.js
-* **Issue:** Users need efficient way to find KB articles by searching titles
-* **Description:** Implement search functionality with text indexing, filtering, and pagination
-* **Impact:** Faster problem resolution, reduced duplicate tickets
-* **Learning Goals:** MongoDB text search, indexing, real-time search implementation
+### Feature 3 - Knowledge Base Title Search
+- **Branch:** `enhancement-l1-kb-title-search`
+- **Feature Area:** Knowledge Base
+- **Affected Roles:** Users, Agents
+- **Technology Stack:** FastAPI, MongoDB, Next.js
+- **Issue:** Users need efficient way to find KB articles by searching titles
+- **Description:** Implement search functionality with text indexing, filtering, and pagination
+- **Impact:** Faster problem resolution, reduced duplicate tickets
+- **Learning Goals:** MongoDB text search, indexing, real-time search implementation
+- **Files to Modify:**
+  - `frontend/app/knowledge-base/page.tsx` - Add search interface with TextInput, search state management, debounced search, search results display, clear search functionality
+  - `frontend/src/lib/api/articles.ts` - Add `search()` API method with query parameters (already exists in base-version)
+- **Frontend Tasks:**
+  - Build search interface with real-time suggestions
+  - Create search results page with filtering
+  - Add search highlighting in results
+  - Implement pagination for search results
+  - Add search history/recent searches
 
-#### Feature 4 - AI Ticket Summary
-* **Branch:** `enhancement-l1-ai-ticket-summary`
-* **Feature Area:** AI Features
-* **Affected Roles:** Agents
-* **Technology Stack:** FastAPI, LangChain, OpenAI API, Next.js
-* **Issue:** Agents need quick overview of long ticket conversations
-* **Description:** Generate AI-powered summaries of ticket conversations for agent efficiency
-* **Impact:** Faster ticket processing, improved agent productivity
-* **Learning Goals:** AI API integration, prompt engineering, async processing
+### Feature 4 - AI Ticket Summary
+- **Branch:** `enhancement-l1-ai-ticket-summary`
+- **Feature Area:** AI Features
+- **Affected Roles:** Agents
+- **Technology Stack:** FastAPI, LangChain, OpenAI API, Next.js
+- **Issue:** Agents need quick overview of long ticket conversations
+- **Description:** Generate AI-powered summaries of ticket conversations for agent efficiency
+- **Impact:** Faster ticket processing, improved agent productivity
+- **Learning Goals:** AI API integration, prompt engineering, async processing
+- **Files to Modify:**
+  - `frontend/app/tickets/[id]/page.tsx` - Add AI summary section with Brain/Sparkles icons, summary generation button, loading states, summary display component with timestamp
+  - `frontend/src/app/shared/types/ticket.ts` - Add Ticket interface fields: `aiSummary`, `summaryGeneratedAt`; Add `TicketSummaryResponse` interface
+  - `frontend/src/lib/api/tickets.ts` - Add `generateSummary()` API method
+- **Frontend Tasks:**
+  - Add "Generate Summary" button to ticket details
+  - Create summary display component
+  - Add loading states for AI processing
+  - Implement summary refresh functionality
+  - Show summary timestamps and metadata
 
-#### Feature 5 - AI Closing Suggestions
-* **Branch:** `enhancement-l1-ai-closing-suggestions`
-* **Feature Area:** AI Features
-* **Affected Roles:** Agents
-* **Technology Stack:** FastAPI, LangChain, OpenAI API, Next.js
-* **Issue:** Agents need assistance with appropriate closing comments
-* **Description:** Provide context-aware AI suggestions for resolution comments when closing tickets
-* **Impact:** Consistent closing documentation, improved resolution quality
-* **Learning Goals:** Context-aware AI prompting, template-based responses
+### Feature 5 - AI Closing Suggestions
+- **Branch:** `enhancement-l1-ai-closing-suggestions`
+- **Feature Area:** AI Features
+- **Affected Roles:** Agents
+- **Technology Stack:** FastAPI, LangChain, OpenAI API, Next.js
+- **Issue:** Agents need assistance with appropriate closing comments
+- **Description:** Provide context-aware AI suggestions for resolution comments when closing tickets
+- **Impact:** Consistent closing documentation, improved resolution quality
+- **Learning Goals:** Context-aware AI prompting, template-based responses
+- **Files to Modify:**
+  - `frontend/app/tickets/[id]/page.tsx` - Add AI closing suggestions section in close ticket form, suggestion generation button, loading states, suggestion display with reason and comment, apply suggestion functionality
+  - `frontend/src/app/shared/types/ticket.ts` - Add `ClosingCommentsResponse` interface with `reason` and `comment` fields
+  - `frontend/src/lib/api/tickets.ts` - Add `generateClosingComments()` API method
+- **Frontend Tasks:**
+  - Add AI suggestions panel to ticket closing modal
+  - Create suggestion selection interface
 
 ### Level 2 Features (Intermediate Features)
 
@@ -164,55 +211,70 @@
 
 ### Level 1 Bugs
 
-#### Bug 1 - Updating a doc in KB creates new records
-* **Branch:** `bug-l1-kb-duplicate-records`
-* **Feature Area:** Knowledge Base Management
-* **Affected Roles:** Agents, Content Creators
-* **Technology Stack:** FastAPI, MongoDB, Next.js
-* **Issue:** When editing an existing KB document, system creates duplicate records instead of updating
-* **Description:** Users edit KB articles but changes appear as new documents, original remains unchanged
-* **Impact:** KB becomes cluttered with duplicate content, users confused about which version is current
-* **Root Cause:** Document ID not being passed correctly in update API call
+### Bug 1 - Navigation broken links
+- **Branch:** `bug-l1-navigation-broken-links`
+- **Feature Area:** Navigation System
+- **Affected Roles:** Users, Agents
+- **Technology Stack:** Next.js
+- **Issue:** Several sidebar navigation links contain typos or incorrect paths leading to 404 pages
+- **Description:** Categories link has typo '/categoires', Profile link uses wrong path '/user-profile', Knowledge Base for users uses '/kb' instead of '/knowledge-base'
+- **Impact:** Users cannot navigate to key sections of the application, broken user experience
+- **Root Cause:** Typos and incorrect URL paths in sidebar navigation configuration
+- **Files to Fix:**
+  - `frontend/src/app/shared/components/Sidebar.tsx` - Fix href paths in sidebarItems array
+- **Frontend Fix:** Correct the href paths: '/categoires' → '/categories', '/user-profile' → '/profile', '/kb' → '/knowledge-base'
 
-#### Bug 2 - Ticket reassignment loses comment history
-* **Branch:** `bug-l1-ticket-comment-history`
-* **Feature Area:** Ticket Management
-* **Affected Roles:** Agents
-* **Technology Stack:** FastAPI, MongoDB, Next.js
-* **Issue:** When a ticket is reassigned to a different agent, previous comments disappear from view
-* **Description:** Historical conversation context is lost when tickets change ownership
-* **Impact:** New agents cannot see full ticket history, leading to repeated questions and poor service
-* **Root Cause:** Comments filtered by current agent ID instead of ticket ID
+### Bug 2 - Category update page doesn't save changes
+- **Branch:** `bug-l1-category-update-failure`
+- **Feature Area:** Category Management
+- **Affected Roles:** Agents, Administrators
+- **Technology Stack:** FastAPI, MongoDB, Next.js
+- **Issue:** Category edit form appears to save but changes aren't persisted to database
+- **Description:** Users edit category names/descriptions but changes revert after page refresh
+- **Impact:** Administrators cannot properly manage category structure, wasted time
+- **Root Cause:** Update API call not being made despite form submission appearing successful
+- **Files to Fix:**
+  - `frontend/src/app/features/categories/CategoriesList.tsx` - Uncomment the `categoriesApi.update()` call in handleSubmit function (lines 149-152)
+- **Frontend Fix:** Ensure category update API is actually called and properly handles responses
 
-#### Bug 3 - Comment timestamps display in UTC instead of user timezone
-* **Branch:** `bug-l1-comment-timezone`
-* **Feature Area:** Comment System
-* **Affected Roles:** Users, Agents
-* **Technology Stack:** FastAPI, Next.js
-* **Issue:** All comment timestamps show in UTC time regardless of user's local timezone
-* **Description:** Comments show confusing timestamps that don't match user's local time
-* **Impact:** Users confused about when comments were made, affects communication timing
-* **Root Cause:** Frontend not converting UTC timestamps to user's local timezone
+### Bug 3 - Comment timestamps display in UTC instead of user timezone
+- **Branch:** `bug-l1-comment-timezone`
+- **Feature Area:** Comment System
+- **Affected Roles:** Users, Agents
+- **Technology Stack:** FastAPI, Next.js
+- **Issue:** All comment timestamps show in UTC time regardless of user's local timezone
+- **Description:** Comments show confusing timestamps that don't match user's local time
+- **Impact:** Users confused about when comments were made, affects communication timing
+- **Root Cause:** Frontend not converting UTC timestamps to user's local timezone
+- **Files to Fix:**
+  - `frontend/src/lib/utils/date.ts` - Replace `formatFullDateTime()` function with proper timezone conversion (remove UTC forcing on lines 46 and 55-56)
+- **Frontend Fix:** Implement timezone conversion, add user timezone preference setting
 
-#### Bug 4 - Duplicate tickets created on form double-submission
-* **Branch:** `bug-l1-duplicate-ticket-submission`
-* **Feature Area:** Ticket Creation
-* **Affected Roles:** Users
-* **Technology Stack:** FastAPI, Next.js
-* **Issue:** Users clicking submit button multiple times creates multiple identical tickets
-* **Description:** Network latency causes users to click submit again, resulting in duplicate tickets
-* **Impact:** Agents work on duplicate issues, wasted effort, customer confusion
-* **Root Cause:** Missing form submission state management and duplicate prevention
+### Bug 4 - Duplicate tickets created on single submission
+- **Branch:** `bug-l1-duplicate-ticket-creation`
+- **Feature Area:** Ticket Creation
+- **Affected Roles:** Users
+- **Technology Stack:** FastAPI, Next.js
+- **Issue:** Single ticket submission creates two identical tickets in the system
+- **Description:** Form submits request twice to backend, resulting in duplicate tickets from single user action
+- **Impact:** Agents work on duplicate issues, wasted effort, customer confusion
+- **Root Cause:** Frontend makes duplicate API calls on single form submission
+- **Files to Fix:**
+  - `frontend/src/app/features/tickets/CreateTicketForm.tsx` - Add form submission state management to prevent double-submit
+- **Frontend Fix:** Ensure only one API call is made per form submission, add request deduplication
 
-#### Bug 5 - AI ticket summary generates incorrect priority assessment
-* **Branch:** `bug-l1-ai-priority-assessment`
-* **Feature Area:** AI Features
-* **Affected Roles:** Agents
-* **Technology Stack:** FastAPI, LangChain, OpenAI API
-* **Issue:** AI consistently marks routine requests as "Critical" priority
-* **Description:** AI model overweights certain keywords and assigns inappropriate urgency levels
-* **Impact:** Priority queue becomes meaningless, truly urgent tickets get delayed
-* **Root Cause:** Training data bias toward high-priority classifications
+### Bug 5 - Knowledge Base search returns no results
+- **Branch:** `bug-l1-kb-search-failure`
+- **Feature Area:** Knowledge Base
+- **Affected Roles:** Users, Agents
+- **Technology Stack:** FastAPI, MongoDB, Next.js
+- **Issue:** Knowledge Base search always returns empty results regardless of query
+- **Description:** Search functionality appears to work but never finds any articles
+- **Impact:** Users cannot find help documents, increased support tickets
+- **Root Cause:** Search API call not properly formatted or missing search parameters
+- **Files to Fix:**
+  - `frontend/app/knowledge-base/page.tsx` - Uncomment the actual API call `articlesApi.search({ q: query })` in handleSearch function (line 53-54)
+- **Frontend Fix:** Correct search API integration, ensure search terms are properly passed to backend
 
 ### Level 2 Bugs
 

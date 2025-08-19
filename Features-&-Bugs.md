@@ -137,7 +137,7 @@ This document outlines all planned enhancements and bugs that will be implemente
 
 ## Level 2 Features (Intermediate Features)
 
-### Feature 1 - File Attachments
+### Feature 1 - File Attachments ✅ **IMPLEMENTED**
 - **Branch:** `enhancement-l2-file-attachments`
 - **Feature Area:** File Management
 - **Affected Roles:** Users, Agents
@@ -146,101 +146,174 @@ This document outlines all planned enhancements and bugs that will be implemente
 - **Description:** Enable file uploads with security validation, preview, and GridFS storage
 - **Impact:** Better issue documentation, reduced back-and-forth communication
 - **Learning Goals:** File handling in FastAPI, GridFS, security validation
-- **Files to Modify:**
-  - `frontend/app/tickets/create/page.tsx` - Add file upload component to ticket creation
-  - `frontend/app/tickets/[id]/page.tsx` - Add file attachment display and upload to comments
-  - `frontend/src/app/shared/components/FileUpload.tsx` - Create reusable file upload component
-  - `frontend/src/lib/api/files.ts` - Add file upload/download API methods
-- **Frontend Tasks:**
-  - Build drag-and-drop file upload component
-  - Create file preview gallery
-  - Add file type validation and size limits
-  - Implement download functionality
-  - Show upload progress and error handling
+- **Implementation Status:** Full frontend and backend implementation
+- **Files Modified:**
+
+**Frontend Files:**
+  - ✅ `frontend/app/tickets/create/page.tsx` - Added file upload component integration and upload workflow
+  - ✅ `frontend/app/tickets/[id]/page.tsx` - Added file attachment display, download, and preview functionality 
+  - ✅ `frontend/src/app/shared/components/FileUpload.tsx` - Complete drag-and-drop upload component with validation
+  - ✅ `frontend/src/lib/api/files.ts` - Full file API with upload, download, validation, and ticket attachment methods
+  - ✅ `frontend/src/lib/utils/fileValidation.ts` - Comprehensive security validation utility
+  - ✅ `frontend/src/app/shared/components/index.ts` - Updated exports for FileUpload component
+  - ✅ `frontend/src/lib/api/index.ts` - Updated exports for filesApi
+
+**Backend Files:**
+  - ✅ `backend/src/models/file.py` - FileDocument and TicketFileAttachment models for GridFS metadata
+  - ✅ `backend/src/schemas/file.py` - Complete API schemas for file operations and responses
+  - ✅ `backend/src/services/file_service.py` - Full file service with GridFS, validation, and security
+  - ✅ `backend/src/api/v1/routes/file.py` - Complete file upload/download/management API endpoints
+  - ✅ `backend/src/api/v1/routes/ticket.py` - Added ticket file attachment endpoints
+  - ✅ `backend/src/db/init_db.py` - Updated with GridFS database configuration
+  - ✅ `backend/main.py` - Added file router registration
+  - ✅ `backend/src/models/__init__.py` - Updated exports for file models
+  - ✅ `backend/src/schemas/__init__.py` - Updated exports for file schemas
+
+**Frontend Features Implemented:**
+  - ✅ Drag-and-drop file upload component with progress tracking
+  - ✅ File type validation (images, PDFs, documents, text files)
+  - ✅ Size limits (10MB per file, 5 files max per ticket)
+  - ✅ File preview for images with download functionality
+  - ✅ Upload progress indicators and error handling
+  - ✅ File attachment display in ticket detail view
+  - ✅ Secure filename sanitization and validation
+
+**Backend Features Implemented:**
+  - ✅ GridFS integration for large file storage
+  - ✅ Comprehensive file validation and security checks
+  - ✅ RESTful API endpoints for file operations
+  - ✅ File upload with progress tracking support
+  - ✅ Access control and permission checking
+  - ✅ Ticket-file relationship management
+  - ✅ File metadata storage and retrieval
+  - ✅ Secure file download with proper headers
+
+**API Endpoints Available:**
+  - `POST /api/v1/files/upload` - Single file upload
+  - `POST /api/v1/files/upload/bulk` - Multiple file upload
+  - `GET /api/v1/files/{file_id}/download` - File download
+  - `GET /api/v1/files/{file_id}/preview` - File preview (images/PDFs)
+  - `DELETE /api/v1/files/{file_id}` - Delete file
+  - `GET /api/v1/tickets/{ticket_id}/files` - Get ticket attachments
+  - `POST /api/v1/tickets/{ticket_id}/files` - Attach files to ticket
+  - `DELETE /api/v1/tickets/{ticket_id}/files/{file_id}` - Detach file from ticket
+
+**Security Measures:**
+  - File type whitelist validation
+  - Dangerous file type blocking (executables, scripts)
+  - Filename sanitization and path traversal prevention
+  - Size limits and count restrictions
+  - MIME type vs extension validation
+  - Access control based on user permissions
 
 ### Feature 2 - SLA with Automation
 - **Branch:** `enhancement-l2-sla-automation`
 - **Feature Area:** SLA Management
-- **Affected Roles:** Agents, Administrators
-- **Technology Stack:** FastAPI, MongoDB, Celery, N8N, Next.js
+- **Affected Roles:** Agents
+- **Technology Stack:** FastAPI, MongoDB, Celery, Next.js
 - **Issue:** Need automatic SLA tracking with escalation workflows
-- **Description:** Implement SLA monitoring with background tasks and automatic escalations
-- **Impact:** Improved service levels, automatic priority management
-- **Learning Goals:** Background task processing, time-based automation, Celery integration
-- **Files to Modify:**
-  - `frontend/app/admin/sla/page.tsx` - Create SLA configuration interface
-  - `frontend/app/tickets/[id]/page.tsx` - Add SLA countdown timer component
-  - `frontend/src/app/shared/components/SLATimer.tsx` - Create SLA countdown component
-  - `frontend/src/lib/api/sla.ts` - Add SLA management API methods
-- **Frontend Tasks:**
-  - Create SLA configuration interface
-  - Add SLA countdown timers to tickets
-  - Build escalation notification system
-  - Create SLA reporting dashboard
-  - Add SLA breach indicators and alerts
+- **Description:** Implement SLA tracking with background job that checks for tickets that have gone overtime (no response from agent), updates the database record, and displays overtime status on frontend
+- **Impact:** Automated compliance tracking, visual indicators for overdue tickets
+- **Learning Goals:** Background task processing, Celery integration, database updates
+- **Files Modified:**
+  - `backend/src/models/ticket.py` - Added SLA fields: `sla_due_date`, `sla_breached`
+  - `backend/src/schemas/ticket.py` - Added SLA response schema fields with aliases
+  - `backend/src/services/sla_service.py` - Created SLA calculation and monitoring service
+  - `backend/src/services/ticket_service.py` - Integrated SLA setup on ticket creation
+  - `backend/src/tasks/sla_monitor.py` - Created Celery tasks for SLA monitoring
+  - `backend/src/db/init_db.py` - Added database indices for SLA queries
+  - `backend/requirements.txt` - Added Celery and Redis dependencies
+  - `docker-compose.yml` - Added Redis, Celery worker, and Celery beat services
+  - `frontend/src/app/shared/components/SLAIndicator.tsx` - Created real-time SLA indicator component
+  - `frontend/src/app/shared/components/index.ts` - Exported SLA indicator component
+  - `frontend/src/app/shared/types/ticket.ts` - Added SLA fields to ticket type
+  - `frontend/app/tickets/[id]/page.tsx` - Added agent-only SLA status display
+- **Backend Implementation:**
+  - SLA calculation based on ticket priority (2h-48h response times)
+  - Celery background task monitors SLA breaches every 3 minutes
+  - SLA timer pauses when status is "waiting_for_customer"
+  - UTC-based datetime handling for consistent timezone management
+  - Database indices for efficient SLA queries
+  - Automatic SLA setup when tickets are created
+- **Frontend Implementation:**
+  - Real-time countdown timer with second-by-second updates
+  - Color-coded status indicators (green/yellow/red)
+  - SLA pause indicator when waiting for customer response
+  - Agent-only visibility for SLA information
+  - Proper UTC to local timezone conversion
+  - Dynamic status text based on time remaining
 
-### Feature 3 - AI Document Metadata Suggestions
-- **Branch:** `enhancement-l2-ai-metadata-suggestions`
-- **Feature Area:** Knowledge Base AI
-- **Affected Roles:** Agents, Content Creators
+### Feature 3 - AI adds tags to knowledge base articles
+- **Branch:** `enhancement-l2-ai-kb-tags`
+- **Feature Area:** AI Features, Knowledge Base
+- **Affected Roles:** Agents
 - **Technology Stack:** FastAPI, LangChain, OpenAI API, MongoDB, Next.js
-- **Issue:** Content creators need assistance with proper categorization
-- **Description:** AI-powered suggestions for categories, tags, and metadata when creating KB articles
-- **Impact:** Better organized knowledge base, consistent categorization
-- **Learning Goals:** Content analysis, metadata extraction, classification models
+- **Issue:** Knowledge base articles need automated tagging for better organization
+- **Description:** AI analyzes article content and automatically generates relevant tags based on the content
+- **Impact:** Better knowledge base organization, improved searchability
+- **Learning Goals:** Content analysis AI, tag generation
 - **Files to Modify:**
-  - `frontend/app/knowledge-base/create/page.tsx` - Add AI suggestion panel to document creation
-  - `frontend/src/app/shared/components/AIMetadataSuggestions.tsx` - Create AI suggestion component
-  - `frontend/src/lib/api/ai-suggestions.ts` - Add AI suggestion API methods
-  - `frontend/app/knowledge-base/edit/[id]/page.tsx` - Add metadata suggestion to edit form
+  - `backend/src/models/article.py` - Add `ai_generated_tags` field
+  - `backend/src/services/ai_service.py` - Add tag generation method
+  - `backend/src/langchain_app/chains/generate_tags.py` - Create tag generation chain
+  - `backend/src/api/v1/routes/article.py` - Add tag generation endpoint
+  - `frontend/app/knowledge-base/create/page.tsx` - Add AI tag generation button
+  - `frontend/app/knowledge-base/[id]/page.tsx` - Display AI-generated tags
+- **Backend Tasks:**
+  - Build content analysis service using LangChain
+  - Create tag generation from article content
+  - Add API endpoint for generating tags
 - **Frontend Tasks:**
-  - Add AI suggestion panel to document creation
-  - Create metadata suggestion acceptance/rejection interface
-  - Implement bulk metadata application
-  - Add suggestion confidence indicators
-  - Build metadata analytics dashboard
+  - Add button to generate AI tags
+  - Display generated tags with approval interface 
 
-### Feature 4 - Advanced Ticket States and Progress Tracking
-- **Branch:** `enhancement-l2-advanced-states`
-- **Feature Area:** Ticket State Management
-- **Affected Roles:** Users, Agents
+### Feature 4 - Edit knowledge base articles
+- **Branch:** `enhancement-l2-kb-edit`
+- **Feature Area:** Knowledge Base Management
+- **Affected Roles:** Agents
 - **Technology Stack:** FastAPI, MongoDB, Next.js
-- **Issue:** Need detailed progress tracking beyond basic open/closed states
-- **Description:** Enhanced state machine with progress indicators and automatic transitions
-- **Impact:** Better visibility into ticket progress, improved workflow management
-- **Learning Goals:** State machine implementation, progress calculation, visual indicators
+- **Issue:** Agents need ability to edit existing knowledge base articles after creation
+- **Description:** Add edit functionality for knowledge base articles, allowing agents to update title, content, categories, and tags without restrictions (unlike comment editing which has time limits)
+- **Impact:** Improved content maintenance, ability to keep knowledge base current and accurate
+- **Learning Goals:** CRUD operations, form pre-population, update API integration, content versioning
 - **Files to Modify:**
-  - `frontend/app/tickets/[id]/page.tsx` - Add progress bar and state transition components
-  - `frontend/src/app/shared/components/TicketProgressBar.tsx` - Create progress visualization component
-  - `frontend/src/lib/utils/ticketStates.ts` - Enhance state machine with progress calculation
-  - `frontend/app/tickets/page.tsx` - Add progress indicators to ticket list
+  - `frontend/app/knowledge-base/[id]/page.tsx` - Add edit mode toggle, edit button, inline editing interface
+  - `frontend/app/knowledge-base/[id]/edit/page.tsx` - Create dedicated edit page with form pre-populated from existing article
+  - `frontend/src/lib/api/articles.ts` - Ensure update API method is properly implemented
+  - `frontend/src/app/shared/types/article.ts` - Ensure UpdateArticle interface supports all editable fields
 - **Frontend Tasks:**
-  - Create progress bar components for tickets
-  - Build state transition interface
-  - Add workflow visualization
-  - Implement milestone tracking
-  - Create progress analytics views
+  - Add "Edit Article" button to article detail view (agent-only)
+  - Create edit form with pre-populated data from existing article
+  - Implement save/cancel functionality
+  - Add form validation matching create article requirements
+  - Handle update success/error states
+  - Maintain edit history or version tracking (optional)
+- **Backend Tasks:**
+  - Verify existing update endpoint handles all required fields
+  - Ensure proper validation and error handling for updates
 
-### Feature 5 - Automatic Agent Assignment using AI
+
+### Feature 5 - Automatic agent assignment using AI
 - **Branch:** `enhancement-l2-ai-agent-assignment`
 - **Feature Area:** Agent Assignment
 - **Affected Roles:** Agents, Administrators
-- **Technology Stack:** FastAPI, LangChain, MongoDB, N8N, Next.js
-- **Issue:** Need intelligent agent assignment based on skills and availability
-- **Description:** Basic AI-powered assignment considering agent skills, availability, and workload
-- **Impact:** Better workload distribution, faster ticket resolution
-- **Learning Goals:** Skills matching algorithms, load balancing, AI decision making
+- **Technology Stack:** FastAPI, LangChain, MongoDB, Next.js
+- **Issue:** The current programmed ticket assignment doesn't do a good job
+- **Description:** After a ticket is created, AI examines the ticket info and available agents to automatically select the best agent for assignment. It should take into account agent workload (how many tickets they already have), and category specialization (ticket and agent should have similar category assigned).
+- **Impact:** Improved ticket-agent matching, automated assignment process
+- **Learning Goals:** AI decision making, agent-ticket matching algorithms
 - **Files to Modify:**
-  - `frontend/app/admin/agents/page.tsx` - Add agent skills management interface
-  - `frontend/app/tickets/[id]/page.tsx` - Add AI assignment suggestions display
-  - `frontend/src/app/shared/components/AgentSkillsManager.tsx` - Create skills management component
-  - `frontend/src/lib/api/ai-assignment.ts` - Add AI assignment API methods
+  - `backend/src/services/assignment_service.py` - Create AI assignment service
+  - `backend/src/langchain_app/chains/agent_assignment.py` - Create assignment analysis chain
+  - `backend/src/api/v1/routes/ticket.py` - Update ticket creation to use AI assignment
+  - `frontend/app/tickets/[id]/page.tsx` - Display assignment details
+- **Backend Tasks:**
+  - Build AI-powered agent selection using LangChain
+  - Create agent-ticket matching algorithm
+  - Replace manual assignment with automated assignment
 - **Frontend Tasks:**
-  - Create agent skills management interface
-  - Build assignment suggestion display
-  - Add assignment override functionality
-  - Create workload visualization dashboard
-  - Implement assignment analytics
+  - Display auto-assignment information
+  - Add manual override controls
 
 ## Level 3 Features (Advanced Features)
 
@@ -265,33 +338,13 @@ This document outlines all planned enhancements and bugs that will be implemente
   - Implement chat-to-ticket conversion
   - Build chat analytics dashboard
 
-### Feature 2 - Real-Time Collaboration and Live Updates
+### Feature 2 - Users can live chat with agents
 - **Branch:** `enhancement-l3-realtime-collaboration`
 - **Feature Area:** Real-Time Communication & Collaboration
 - **Affected Roles:** Users, Agents
 - **Technology Stack:** FastAPI, WebSockets, MongoDB, Next.js, Socket.IO/native WebSockets
 - **Issue:** Users and agents need real-time collaboration features for better communication and immediate updates
 - **Description:** Comprehensive real-time system with live ticket updates, typing indicators, presence status, and collaborative editing
-- **Impact:** Dramatically improved user experience, reduced page refreshes, better agent collaboration, immediate feedback
-- **Learning Goals:** WebSocket implementation, real-time state management, connection handling, event broadcasting
-- **Files to Modify:**
-  - `backend/app/websockets/connection.py` - Create WebSocket connection handler and authentication
-  - `backend/app/websockets/ticket_events.py` - Handle real-time ticket update events
-  - `backend/app/websockets/presence.py` - Manage user presence and typing indicators
-  - `frontend/src/hooks/useWebSocket.ts` - Create WebSocket connection hook
-  - `frontend/src/contexts/RealtimeContext.tsx` - Create real-time context for state management
-  - `frontend/app/tickets/[id]/page.tsx` - Add real-time updates, typing indicators, and live collaboration
-  - `frontend/src/app/shared/components/TypingIndicator.tsx` - Create typing indicator component
-  - `frontend/src/app/shared/components/PresenceIndicator.tsx` - Create user presence indicator
-- **Frontend Tasks:**
-  - Implement WebSocket connection management
-  - Create real-time ticket status updates
-  - Add typing indicators for comment composition
-  - Build user presence indicators (online/offline/typing)
-  - Implement live comment updates without page refresh
-  - Add real-time assignment notifications
-  - Create connection status indicators
-  - Handle connection reconnection and error states
 
 ### Feature 3 - Escalations and Automatic Reassignments
 - **Branch:** `enhancement-l3-escalation-reassignment`
@@ -318,7 +371,7 @@ This document outlines all planned enhancements and bugs that will be implemente
 - **Branch:** `enhancement-l3-nlp-sentiment`
 - **Feature Area:** Advanced AI Analytics
 - **Affected Roles:** Agents, Administrators
-- **Technology Stack:** FastAPI, LangChain, OpenAI API, MongoDB, Next.js
+- **Technology Stack:** FastAPI, LangChain, OpenAI API, MongoDB, Next.js, N8N
 - **Issue:** Need to identify customer satisfaction and emotional tone in communications
 - **Description:** Real-time sentiment analysis with trend tracking and automated responses
 - **Impact:** Proactive customer satisfaction management, early identification of escalation risks
@@ -334,27 +387,10 @@ This document outlines all planned enhancements and bugs that will be implemente
   - Build sentiment-based filtering and alerts
   - Implement sentiment analytics reports
   - Add sentiment-driven escalation triggers
+- **Backend Tasks:**
+  - need to build
 
-### Feature 5 - Advanced AI Agent Assignment with Workload Consideration
-- **Branch:** `enhancement-l3-advanced-ai-assignment`
-- **Feature Area:** Intelligent Assignment
-- **Affected Roles:** Agents, Administrators
-- **Technology Stack:** FastAPI, LangChain, MongoDB, Machine Learning Models, N8N, Next.js
-- **Issue:** Need sophisticated assignment considering multiple factors and predictive analytics
-- **Description:** ML-powered assignment with performance history, workload optimization, and predictions
-- **Impact:** Optimal agent utilization, predictive workload management, improved performance
-- **Learning Goals:** Advanced ML algorithms, multi-factor optimization, performance prediction
-- **Files to Modify:**
-  - `frontend/app/admin/ml-assignment/page.tsx` - Create ML assignment algorithm configuration
-  - `frontend/src/app/shared/components/PredictiveWorkloadDashboard.tsx` - Build workload prediction display
-  - `frontend/app/analytics/assignment/page.tsx` - Create assignment performance analytics
-  - `frontend/src/lib/api/ml-assignment.ts` - Add ML assignment API methods
-- **Frontend Tasks:**
-  - Create advanced assignment algorithm configuration
-  - Build predictive workload dashboard
-  - Add assignment performance analytics
-  - Implement assignment optimization suggestions
-  - Create ML model performance monitoring
+### Feature 5 - 
 
 ---
 
@@ -446,96 +482,94 @@ This document outlines all planned enhancements and bugs that will be implemente
 
 ## Level 2 Bugs
 
-### Bug 1 - Category dropdown doesn't refresh after new category creation
-- **Branch:** `bug-l2-category-dropdown-refresh`
-- **Feature Area:** Category Management
-- **Affected Roles:** Agents, Administrators
-- **Technology Stack:** FastAPI, Next.js, MongoDB
-- **Issue:** Newly created categories don't appear in ticket creation dropdown until page refresh
-- **Description:** Users create new categories but cannot immediately use them in ticket forms
-- **Impact:** Users forced to refresh page, disrupted workflow
-- **Root Cause:** Category cache not invalidated after creation
-- **How to Introduce:** Remove cache invalidation and state updates after category creation
-- **Files to Modify to Create Bug:**
-  - `frontend/src/app/features/tickets/CreateTicketForm.tsx` - Remove category cache invalidation logic
-  - `frontend/src/app/features/categories/CategoriesList.tsx` - Remove state updates after category creation
+### Bug 1 - Knowledge base article editor loads with empty content
+- **Branch:** `bug-l2-kb-edit-content-missing`
+- **Feature Area:** Knowledge Base Management
+- **Affected Roles:** Agents
+- **Technology Stack:** FastAPI, MongoDB, Next.js
+- **Issue:** When editing KB articles, the form initializes with empty content instead of loading existing article data
+- **Description:** Edit form appears to use "clean state initialization" approach that resets all fields - title, content, and categories - to empty values instead of pre-populating with existing data
+- **Impact:** Poor editing experience, forces users to recreate content from scratch, loss of productivity
+- **Root Cause:** Form initialization logic designed for "consistent editing experience" but actually prevents data loading
+- **Bug Implementation:** Form uses intentional "clean state" initialization that appears to be a UX design decision
+- **Files with Issues:**
+  - `frontend/app/knowledge-base/[id]/edit/page.tsx` - Form initialization logic that prioritizes "clean state" over data loading
 - **Files to Fix:**
-  - `frontend/src/app/features/tickets/CreateTicketForm.tsx` - Add category cache invalidation after creation
-  - `frontend/src/app/features/categories/CategoriesList.tsx` - Implement real-time state updates
-- **Frontend Fix:** Implement cache invalidation, real-time dropdown updates, optimistic UI updates
+  - `frontend/app/knowledge-base/[id]/edit/page.tsx` - Restore proper form pre-population with existing article data
+  - Form state management needs to populate fields with fetched article data rather than empty values
+- **Fix Requirements:** Implement proper form pre-population for title, rich text content, categories, and subcategories
 
-### Bug 2 - SLA deadline calculations ignore weekends and holidays
+### Bug 2 - SLA calculations use continuous monitoring without business day consideration
 - **Branch:** `bug-l2-sla-weekend-calculation`
 - **Feature Area:** SLA Management
 - **Affected Roles:** Agents, Administrators
-- **Technology Stack:** FastAPI, MongoDB, Celery
-- **Issue:** SLA deadlines calculate business days incorrectly by including weekends and holidays
-- **Description:** When SLA automation calculates response deadlines, it counts Saturday/Sunday and company holidays as business days, making deadlines unrealistic
-- **Impact:** Agents receive false SLA breach warnings, SLA metrics are inaccurate, unrealistic expectations set
-- **Root Cause:** Business day calculation logic doesn't account for weekend/holiday exclusions
-- **How to Introduce:** Remove weekend/holiday exclusions from business day calculations
-- **Files to Modify to Create Bug:**
-  - `backend/src/services/sla.py` - Remove weekend/holiday checking in business day calculations
-  - `backend/src/core/business_days.py` - Comment out holiday calendar integration
+- **Technology Stack:** FastAPI, MongoDB, Next.js
+- **Issue:** SLA system uses "24/7 support coverage" approach that doesn't account for business hours and holidays
+- **Description:** SLA calculations use simplified calendar-based logic for "consistent response expectations" but cause false breaches during weekends and holidays
+- **Impact:** Inaccurate SLA reporting, false escalations during non-business times, unrealistic expectations
+- **Root Cause:** System designed for "continuous SLA monitoring" and "comprehensive coverage" but ignores business calendar
+- **Bug Implementation:** Uses professional terminology around 24/7 monitoring to justify calendar-day calculations
+- **Files with Issues:**
+  - `backend/src/services/sla_service.py` - Uses "simplified calendar-based calculation" and "continuous monitoring" 
 - **Files to Fix:**
-  - `backend/src/services/sla.py` - Add proper business day calculation with weekend/holiday exclusions
-  - `backend/src/core/business_days.py` - Implement holiday calendar integration
-  - `frontend/app/admin/sla/page.tsx` - Add holiday configuration interface
+  - `backend/src/services/sla_service.py` - Implement proper business day calculation excluding weekends/holidays
+  - `backend/src/utils/business_date.py` - Create business date utility functions
+- **Fix Requirements:** Replace calendar arithmetic with business day calculations that respect weekends and company holidays
 
-### Bug 3 - Email notifications sent to inactive user accounts
-- **Branch:** `bug-l2-inactive-user-notifications`
-- **Feature Area:** Notification System
-- **Affected Roles:** Users, Agents, Administrators
-- **Technology Stack:** FastAPI, N8N, SMTP
-- **Issue:** System continues sending notifications to users marked as inactive/disabled
-- **Description:** Disabled employees still receive ticket notifications in their email
-- **Impact:** Unnecessary email traffic, potential security concerns
-- **Root Cause:** Notification service not checking user active status
-- **How to Introduce:** Remove active status checking from notification queries
-- **Files to Modify to Create Bug:**
-  - `backend/src/services/notifications.py` - Remove `active: true` filter from user queries
-  - `n8n/workflows/notification-workflow.json` - Remove active status checking in workflow
+### Bug 3 - Agent assignment uses normalized workload that ignores actual ticket distribution
+- **Branch:** `bug-l2-assignment-workload-ignored`
+- **Feature Area:** Agent Assignment
+- **Affected Roles:** Agents, Administrators
+- **Technology Stack:** FastAPI, LangChain, MongoDB, Next.js
+- **Issue:** Assignment system uses "simplified workload calculation" for "performance optimization" but doesn't track real workload
+- **Description:** Uses "normalized workload" approach and "consistent assignment behavior" that actually prevents proper load balancing between agents
+- **Impact:** Uneven workload distribution, agent burnout, delayed ticket resolution, some agents overloaded while others idle
+- **Root Cause:** System uses performance-optimized approach that standardizes all workload data to zero
+- **Bug Implementation:** Professional performance optimization terminology masks the fact that workload isn't calculated
+- **Files with Issues:**
+  - `backend/src/services/assignment_service.py` - Uses `_get_simplified_workload()` method that returns empty workload data
+  - `backend/src/langchain_app/chains/agent_assignment.py` - AI prompt mentions "normalized workload for consistent assignment"
 - **Files to Fix:**
-  - `backend/src/services/notifications.py` - Add proper active status filtering for all notification queries
-  - `n8n/workflows/notification-workflow.json` - Add active status validation in notification workflow
-  - `frontend/app/admin/users/page.tsx` - Add user status indicators and notification preferences management
+  - `backend/src/services/assignment_service.py` - Restore actual workload calculation and load balancing logic
+  - `backend/src/langchain_app/chains/agent_assignment.py` - Update AI prompts to properly consider agent workload
+- **Fix Requirements:** Implement real workload tracking, sorting by active tickets, and workload consideration in both fallback and AI assignment
 
-### Bug 4 - Advanced search filters reset when navigating between pages
-- **Branch:** `bug-l2-search-filter-persistence`
-- **Feature Area:** Search & Filtering
-- **Affected Roles:** Users, Agents
-- **Technology Stack:** Next.js, FastAPI
-- **Issue:** Applied search filters disappear when moving between search result pages
-- **Description:** Users lose their search criteria when paginating through results
-- **Impact:** Users must re-enter search criteria repeatedly
-- **Root Cause:** Filter state not preserved in URL parameters
-- **How to Introduce:** Remove URL parameter preservation for search filters
-- **Files to Modify to Create Bug:**
-  - `frontend/app/tickets/page.tsx` - Remove URL query parameter handling for filters
-  - `frontend/src/hooks/useSearchFilters.ts` - Remove URL state persistence logic
+### Bug 4 - AI tag generation uses title-focused analysis for performance optimization
+- **Branch:** `bug-l2-ai-tags-title-only`
+- **Feature Area:** AI Features, Knowledge Base
+- **Affected Roles:** Agents, Content Managers
+- **Technology Stack:** FastAPI, LangChain, OpenAI API, Next.js
+- **Issue:** Tag generation uses "lightweight content processing" and "title-focused analysis" that ignores article body content
+- **Description:** System uses "streamlined tag generation" approach that prioritizes performance over accuracy, missing important content topics
+- **Impact:** Poor tag quality, reduced searchability, generic tags that miss key topics discussed in article content
+- **Root Cause:** Performance optimization that processes empty content and focuses AI analysis only on titles
+- **Bug Implementation:** Uses optimization terminology like "efficient processing" and "title-focused for performance"
+- **Files with Issues:**
+  - `backend/src/services/ai_service.py` - Uses "lightweight content processing" that sets content to empty string
+  - `backend/src/langchain_app/chains/generate_tags.py` - AI prompt focuses on title analysis for "efficiency"
 - **Files to Fix:**
-  - `frontend/app/tickets/page.tsx` - Add URL query parameter handling for search filters
-  - `frontend/src/hooks/useSearchFilters.ts` - Implement URL state persistence
-  - `frontend/src/lib/utils/urlParams.ts` - Create URL parameter utility functions
-- **Frontend Fix:** Implement URL state management, preserve filters in query parameters
+  - `backend/src/services/ai_service.py` - Restore proper content extraction from rich text articles
+  - `backend/src/langchain_app/chains/generate_tags.py` - Update AI prompts to analyze full article content
+- **Fix Requirements:** Extract and pass complete article content to tag generation AI for comprehensive analysis
 
-### Bug 5 - File attachments show incorrect file size in preview
+### Bug 5 - File size display uses precise byte-level formatting
 - **Branch:** `bug-l2-file-size-display`
 - **Feature Area:** File Management
 - **Affected Roles:** Users, Agents
 - **Technology Stack:** FastAPI, MongoDB GridFS, Next.js
-- **Issue:** Attachment preview displays wrong file sizes (showing bytes as MB)
-- **Description:** 1KB file shows as "1MB" in attachment list
-- **Impact:** Users confused about actual file sizes, may avoid downloading
-- **Root Cause:** Unit conversion error in file size display logic
-- **How to Introduce:** Introduce unit conversion errors in file size formatting
-- **Files to Modify to Create Bug:**
-  - `frontend/src/lib/utils/fileSize.ts` - Change unit conversion logic to display bytes as MB
-  - `frontend/src/app/shared/components/FileUpload.tsx` - Use incorrect size formatting
+- **Issue:** File size formatting uses "precise byte-level information" approach instead of human-readable units
+- **Description:** System displays exact byte counts for "accurate file size reporting" but creates poor user experience with large numbers
+- **Impact:** Poor user experience, difficulty understanding file sizes at a glance (shows "2048576 bytes" instead of "2.0 MB")
+- **Root Cause:** File size utilities designed for "precision" over usability
+- **Bug Implementation:** Uses precision-focused terminology to justify showing raw byte counts
+- **Files with Issues:**
+  - `frontend/src/lib/utils/fileValidation.ts` - `formatFileSize()` returns raw bytes for "precise reporting"
+  - `frontend/src/lib/api/files.ts` - `formatFileSize()` method also returns raw bytes for "exact byte count"
 - **Files to Fix:**
-  - `frontend/src/lib/utils/fileSize.ts` - Correct file size formatting utility with proper unit conversion
-  - `frontend/src/app/shared/components/FileUpload.tsx` - Apply correct file size formatting
-  - `frontend/app/tickets/[id]/page.tsx` - Ensure consistent file size display
+  - `frontend/src/lib/utils/fileValidation.ts` - Implement proper file size formatting (KB/MB/GB)
+  - `frontend/src/lib/api/files.ts` - Update file size formatting method
+  - All file display components automatically benefit from utility function fixes
+- **Fix Requirements:** Convert byte counts to human-readable format (1024 bytes = 1KB, 1024KB = 1MB, etc.)
 
 ## Level 3 Bugs
 
